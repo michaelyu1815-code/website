@@ -37,13 +37,12 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
                     <div><b>#${buzzArray[i].questionNumber}</b></div>
                     <div><b>Your rank:</b> ${formatRank(leaderboard[i].rank, buzzArray[i].points)}</div>
                     <div><b>Celerity:</b> ${formatCelerity(buzzArray[i].celerity ?? 0)}</div>
-                    <div><b>Points:</b> ${buzzArray[i].points}</div>
+                    <div><b>Points:</b> <span class="${buzzArray[i].points > 0 ? 'text-success' : buzzArray[i].points < 0 ? 'text-danger' : 'text-body-secondary'}">${buzzArray[i].points > 0 ? 'Correct: ' : buzzArray[i].points < 0 ? 'Negative: ' : 'Zero: '}${buzzArray[i].points}</span></div>
                     <div><b>Given answer:</b> ${escapeHTML(buzzArray[i].givenAnswer)} ${getPromptString(buzzArray[i])}</div>
                     <div id="protest-status-${buzzArray[i].questionNumber}">${getProtestStatusHTML(buzzArray[i])}</div>
                 </div>
                 <div class="col-6">
-                    <div><b>Best buzz:</b> ${leaderboard[i].bestUsername}</div>
-                    <div><b>Best celerity:</b> ${formatCelerity(leaderboard[i].bestCelerity ?? 0)}</div>
+                    <div><b>Best buzz:</b> ${leaderboard[i].bestUsername} (${formatCelerity(leaderboard[i].bestCelerity ?? 0)})</div>
                     <div><b>Average correct celerity:</b> ${formatCelerity(leaderboard[i].averageCorrectCelerity ?? 0)}</div>
                     <div><b>Average points:</b> ${(leaderboard[i].averagePoints ?? 0.0).toFixed(2)}</div>
                     <div><b>Answer:</b> ${buzzArray[i].answer}</div>
