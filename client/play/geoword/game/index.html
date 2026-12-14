@@ -52,9 +52,12 @@
             <div><b>Given answer:</b> <span id="current-given-answer"></span></div>
             <div><b>Celerity:</b> <span id="current-celerity"></span></div>
             <p><b>Points:</b> <span id="current-points"></span></p>
-            <p class="d-none" id="protest-text">
-                Click this button if you believe you were correct: <a href="#" id="record-protest">I was right</a>
-            </p>
+            <div class="d-none mb-3" id="protest-text">
+                <label class="form-label" for="protest-justification">Why should your answer count? (optional)</label>
+                <textarea class="form-control mb-2" id="protest-justification" rows="3" maxlength="250"></textarea>
+                <button class="btn btn-outline-primary" id="record-protest" type="button">Submit protest</button>
+                <div class="alert alert-danger d-none mt-2" id="record-protest-error" role="alert">Your protest could not be recorded.</div>
+            </div>
             <div class="alert alert-success d-none" id="record-protest-confirmation">
                 Your protest has been recorded.
                 A moderator will review it shortly.
