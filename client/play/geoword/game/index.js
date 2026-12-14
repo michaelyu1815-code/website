@@ -100,6 +100,9 @@ function next () {
   document.getElementById('start-content').classList.add('d-none');
   document.getElementById('record-protest-confirmation').classList.add('d-none');
   document.getElementById('protest-text').classList.add('d-none');
+  document.getElementById('protest-justification').value = '';
+  document.getElementById('record-protest').disabled = false;
+  document.getElementById('record-protest-error').classList.add('d-none');
   document.getElementById('question-info').classList.add('d-none');
   document.getElementById('instructions').classList.add('d-none');
   document.getElementById('next').disabled = true;
@@ -240,9 +243,21 @@ document.getElementById('play-sample').addEventListener('click', function () {
   });
 });
 
-document.getElementById('record-protest').addEventListener('click', async () => {
-  if (await recordProtest({ packetName, questionNumber })) {
+document.getElementById('record-protest').addEventListener('click', async function () {
+  const protestedQuestion = questionNumber;
+  const justification = document.getElementById('protest-justification').value.trim();
+  this.disabled = true;
+  document.getElementById('record-protest-error').classList.add('d-none');
+
+  const recorded = await recordProtest({ packetName, questionNumber: protestedQuestion, justification });
+  if (questionNumber !== protestedQuestion) { return; }
+
+  if (recorded) {
+    document.getElementById('protest-text').classList.add('d-none');
     document.getElementById('record-protest-confirmation').classList.remove('d-none');
+  } else {
+    this.disabled = false;
+    document.getElementById('record-protest-error').classList.remove('d-none');
   }
 });
 
