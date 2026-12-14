@@ -13,6 +13,7 @@ const packetTitle = titleCase(packetName);
 let packetLength = 20;
 
 let currentAudio;
+let readyToPlay = false;
 let questionNumber = 0;
 const sampleAudio = new Audio('/api/geoword/paid/play/audio/sample.mp3?' + new URLSearchParams({ packetName }));
 
@@ -93,7 +94,33 @@ async function giveAnswer (givenAnswer) {
   }
 }
 
+function playQuestion () {
+  if (!readyToPlay) { return; }
+  readyToPlay = false;
+  const playButton = document.getElementById('play-question');
+  playButton.disabled = true;
+  const audioToPlay = currentAudio;
+
+  audioToPlay.play()
+    .then(() => {
+      if (audioToPlay !== currentAudio) { return; }
+      playButton.classList.add('d-none');
+      document.getElementById('buzz').disabled = false;
+    })
+    .catch(error => {
+      if (audioToPlay !== currentAudio) { return; }
+      console.error(error);
+      readyToPlay = true;
+      playButton.disabled = false;
+      playButton.classList.remove('d-none');
+    });
+}
+
 function next () {
+  readyToPlay = false;
+  const playButton = document.getElementById('play-question');
+  playButton.disabled = true;
+  playButton.classList.add('d-none');
   sampleAudio.pause();
   sampleAudio.currentTime = 0;
 
@@ -119,14 +146,21 @@ function next () {
   ));
   const audioToPlay = currentAudio;
 
-  audioToPlay.play().catch(() => {});
-  audioToPlay.pause();
+  if (document.getElementById('autoplay').checked) {
+    audioToPlay.play().catch(() => {});
+    audioToPlay.pause();
+  }
 
   showInstructions(questionNumber).then(pauseMs => {
     setTimeout(() => {
-      audioToPlay.play()
-        .then(() => { document.getElementById('buzz').disabled = false; })
-        .catch(console.error);
+      if (audioToPlay !== currentAudio) { return; }
+      readyToPlay = true;
+      if (document.getElementById('autoplay').checked) {
+        playQuestion();
+      } else {
+        playButton.disabled = false;
+        playButton.classList.remove('d-none');
+      }
     }, pauseMs);
   });
 }
@@ -220,6 +254,7 @@ document.getElementById('buzz').addEventListener('click', function () {
   this.disabled = true;
 });
 
+document.getElementById('play-question').addEventListener('click', playQuestion);
 document.getElementById('next').addEventListener('click', next);
 
 document.getElementById('play-sample').addEventListener('click', function () {
